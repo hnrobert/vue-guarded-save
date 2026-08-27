@@ -63,11 +63,5 @@
   "engines": {
     "node": ">=20"
   },
-  "packageManager": "pnpm@11.24.0",
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "unrs-resolver"
-    ]
-  }
+  "packageManager": "pnpm@11.24.0"
 }
