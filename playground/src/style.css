@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Minimal shadcn-ish tokens the library's classes expect. */
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #0a0a0a;
+  --color-muted-foreground: #71717a;
+  --color-primary: #f7d447;
+  --color-primary-foreground: #1c1917;
+  --color-border: #e4e4e7;
+  --color-input: #e4e4e7;
+  --color-accent: #f4f4f5;
+  --color-accent-foreground: #18181b;
+  --color-ring: #f7d447;
+}
