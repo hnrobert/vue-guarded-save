@@ -1,6 +1,6 @@
 {
   "name": "vue-guarded-save",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Save bar + unsaved-changes leave guard + saving lifecycle, in one Vue component.",
   "type": "module",
   "license": "MIT",
