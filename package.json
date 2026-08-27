@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Save bar + unsaved-changes leave guard + saving lifecycle, in one Vue component.",
   "type": "module",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/hnrobert/vue-guarded-save.git"

@@ -64,4 +64,4 @@ define those tokens (see `playground/src/style.css` for a minimal set).
 
 ## License
 
-Apache-2.0
+[MIT](LICENSE)
