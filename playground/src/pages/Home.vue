@@ -5,6 +5,7 @@ import { GuardedSave } from "@/index";
 const original = ref("hello");
 const draft = ref("hello");
 const failMode = ref(false);
+const shortcut = ref(false);
 const isDirty = computed(() => draft.value !== original.value);
 
 function onDiscard(): void {
@@ -39,7 +40,29 @@ async function onSave(): Promise<boolean> {
       <input v-model="failMode" type="checkbox" />
       fail mode
     </label>
+    <label class="flex items-center gap-2 text-sm">
+      <input v-model="shortcut" type="checkbox" />
+      Cmd/Ctrl+S shortcut
+    </label>
 
-    <GuardedSave :dirty="isDirty" :on-save="onSave" :on-discard="onDiscard" />
+    <GuardedSave
+      :dirty="isDirty"
+      :on-save="onSave"
+      :on-discard="onDiscard"
+      :save-shortcut="shortcut"
+    >
+      <!-- Slotted save button (a "full replacement" demo — delete this
+           template to get the default button back). -->
+      <template #save="{ save, saving, disabled }">
+        <button
+          type="button"
+          class="inline-flex h-8 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
+          :disabled="disabled"
+          @click="save()"
+        >
+          {{ saving ? "Saving…" : "Save (custom)" }}
+        </button>
+      </template>
+    </GuardedSave>
   </main>
 </template>

@@ -18,18 +18,23 @@ import type { RouteLocationNormalized } from "vue-router";
 export function useUnsavedLeaveGuard(
   isDirty: Ref<boolean>,
   saving: Ref<boolean>,
+  options?: { enabled?: boolean },
 ) {
   const router = useRouter();
   const confirmLeave = ref(false);
   const pendingTo = ref<string | null>(null);
 
-  onBeforeRouteLeave((to: RouteLocationNormalized) => {
-    if (isDirty.value && !saving.value) {
-      pendingTo.value = to.fullPath;
-      confirmLeave.value = true;
-      return false;
-    }
-  });
+  // Conditional registration: with enabled === false no guard is installed and
+  // confirmLeave simply stays false (GuardedSave's leaveGuard prop).
+  if (options?.enabled !== false) {
+    onBeforeRouteLeave((to: RouteLocationNormalized) => {
+      if (isDirty.value && !saving.value) {
+        pendingTo.value = to.fullPath;
+        confirmLeave.value = true;
+        return false;
+      }
+    });
+  }
 
   function proceed(): void {
     const dest = pendingTo.value;

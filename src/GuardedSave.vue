@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import SaveBar from "./SaveBar.vue";
 import UnsavedLeaveDialog from "./UnsavedLeaveDialog.vue";
 import { useUnsavedLeaveGuard } from "./useUnsavedLeaveGuard";
@@ -22,7 +22,14 @@ import type { SaveBarLabels } from "./UnsavedLeaveDialog.vue";
  *
  * Styling: ships Tailwind utility classes using shadcn-ish tokens
  * (bg-background, bg-primary, text-muted-foreground, …) — bring your own
- * Tailwind with those tokens defined (see README).
+ * Tailwind with those tokens defined (see README). Both bar buttons can be
+ * tweaked via saveClass/discardClass or replaced entirely via the #save /
+ * #discard slots.
+ *
+ * Guards: in-app navigation shows the leave dialog (leaveGuard, default on);
+ * refresh / tab close while dirty triggers the browser's own confirm
+ * (unloadGuard, default on). Cmd/Ctrl+S saves while dirty when saveShortcut
+ * is on (opt-in — some pages own that key themselves).
  */
 const props = withDefaults(
   defineProps<{
@@ -37,6 +44,16 @@ const props = withDefaults(
     insetClass?: string;
     /** Extra classes on the bar row. */
     barClass?: string;
+    /** Extra classes appended to the Save button (default markup only). */
+    saveClass?: string;
+    /** Extra classes appended to the Discard button (default markup only). */
+    discardClass?: string;
+    /** Arm the SPA route-leave guard — in-app navigation triggers the dialog. */
+    leaveGuard?: boolean;
+    /** Warn on browser unload (refresh / tab close) while dirty. */
+    unloadGuard?: boolean;
+    /** Bind Cmd/Ctrl+S to save while dirty. */
+    saveShortcut?: boolean;
     /** All user-facing strings (EN defaults). */
     labels?: Partial<SaveBarLabels> &
       Partial<{
@@ -51,6 +68,11 @@ const props = withDefaults(
     sidebarInset: true,
     insetClass: "lg:left-64",
     barClass: "",
+    saveClass: "",
+    discardClass: "",
+    leaveGuard: true,
+    unloadGuard: true,
+    saveShortcut: false,
     labels: () => ({}),
   },
 );
@@ -63,6 +85,7 @@ const saved = ref(false);
 const { confirmLeave, proceed } = useUnsavedLeaveGuard(
   computed(() => props.dirty),
   saving,
+  { enabled: props.leaveGuard },
 );
 
 async function save(): Promise<void> {
@@ -90,6 +113,35 @@ async function saveAndProceed(): Promise<void> {
 function discard(): void {
   props.onDiscard();
 }
+
+/** Browser-level guard — the SPA route guard can't catch refresh / tab close. */
+function onBeforeUnload(e: BeforeUnloadEvent): void {
+  if (props.unloadGuard && props.dirty && !saving.value) {
+    // Cross-browser contract: preventDefault + returnValue triggers the
+    // browser's own leave-site confirmation.
+    e.preventDefault();
+    e.returnValue = "";
+  }
+}
+
+function onKeydown(e: KeyboardEvent): void {
+  if (!props.saveShortcut) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+    if (props.dirty && !saving.value) {
+      e.preventDefault();
+      void save();
+    }
+  }
+}
+
+onMounted(() => {
+  window.addEventListener("beforeunload", onBeforeUnload);
+  window.addEventListener("keydown", onKeydown);
+});
+onUnmounted(() => {
+  window.removeEventListener("beforeunload", onBeforeUnload);
+  window.removeEventListener("keydown", onKeydown);
+});
 </script>
 
 <template>
@@ -103,10 +155,19 @@ function discard(): void {
     :sidebar-inset="sidebarInset"
     :inset-class="insetClass"
     :bar-class="barClass"
+    :save-class="saveClass"
+    :discard-class="discardClass"
     :labels="labels"
     @save="save"
     @discard="discard"
-  />
+  >
+    <template v-if="$slots.discard" #discard="bp">
+      <slot name="discard" v-bind="bp" />
+    </template>
+    <template v-if="$slots.save" #save="bp">
+      <slot name="save" v-bind="bp" />
+    </template>
+  </SaveBar>
 
   <UnsavedLeaveDialog
     :open="confirmLeave"

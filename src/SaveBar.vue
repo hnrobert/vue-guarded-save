@@ -18,6 +18,10 @@ withDefaults(
     insetClass?: string;
     /** Extra classes on the outer row (e.g. max-width container tweaks). */
     barClass?: string;
+    /** Extra classes appended to the Save button (default markup only). */
+    saveClass?: string;
+    /** Extra classes appended to the Discard button (default markup only). */
+    discardClass?: string;
     labels?: Partial<{
       unsaved: string;
       saved: string;
@@ -30,10 +34,18 @@ withDefaults(
     sidebarInset: true,
     insetClass: "lg:left-64",
     barClass: "",
+    saveClass: "",
+    discardClass: "",
     labels: () => ({}),
   },
 );
-defineEmits<{ save: []; discard: [] }>();
+const emit = defineEmits<{ save: []; discard: [] }>();
+function onSave(): void {
+  emit("save");
+}
+function onDiscard(): void {
+  emit("discard");
+}
 
 const L = () => ({
   unsaved: "You have unsaved changes",
@@ -60,28 +72,40 @@ const L = () => ({
           <template v-else>{{ labels.unsaved ?? L().unsaved }}</template>
         </span>
         <div class="flex items-center gap-2">
-          <button
-            type="button"
-            class="inline-flex h-8 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+          <slot name="discard" :discard="onDiscard" :disabled="saving || saved">
+            <button
+              type="button"
+              class="inline-flex h-8 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+              :class="discardClass"
+              :disabled="saving || saved"
+              @click="onDiscard"
+            >
+              {{ labels.discard ?? L().discard }}
+            </button>
+          </slot>
+          <slot
+            name="save"
+            :save="onSave"
+            :saving="saving"
+            :saved="saved"
             :disabled="saving || saved"
-            @click="$emit('discard')"
           >
-            {{ labels.discard ?? L().discard }}
-          </button>
-          <button
-            type="button"
-            class="inline-flex h-8 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-            :disabled="saving || saved"
-            @click="$emit('save')"
-          >
-            {{
-              saving
-                ? (labels.saving ?? L().saving)
-                : saved
-                  ? (labels.saved ?? L().saved)
-                  : (labels.save ?? L().save)
-            }}
-          </button>
+            <button
+              type="button"
+              class="inline-flex h-8 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+              :class="saveClass"
+              :disabled="saving || saved"
+              @click="onSave"
+            >
+              {{
+                saving
+                  ? (labels.saving ?? L().saving)
+                  : saved
+                    ? (labels.saved ?? L().saved)
+                    : (labels.save ?? L().save)
+              }}
+            </button>
+          </slot>
         </div>
       </div>
     </div>

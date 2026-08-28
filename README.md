@@ -50,11 +50,42 @@ content — no bottom padding needed on your page.
 | `sidebarInset`   | boolean                                 | `true`         | Shift the bar right of a fixed `lg:left-64` sidebar; `false` for full width. |
 | `insetClass`     | string                                  | `'lg:left-64'` | Override the inset (e.g. `'lg:left-72'`).                                    |
 | `barClass`       | string                                  | `''`           | Extra classes on the bar row.                                                |
+| `saveClass`      | string                                  | `''`           | Extra classes appended to the Save button (default markup only).             |
+| `discardClass`   | string                                  | `''`           | Extra classes appended to the Discard button (default markup only).          |
+| `leaveGuard`     | boolean                                 | `true`         | Arm the SPA route-leave guard — in-app navigation shows the dialog.          |
+| `unloadGuard`    | boolean                                 | `true`         | Warn on refresh / tab close while dirty (`beforeunload`).                    |
+| `saveShortcut`   | boolean                                 | `false`        | Bind Cmd/Ctrl+S to save while dirty.                                         |
 | `labels`         | object                                  | EN strings     | Override any user-facing string.                                             |
 | `v-model:saving` | boolean                                 | —              | Optional mirror of the saving state — bind to disable your inputs mid-save.  |
 
 Also exported separately: `SaveBar` (presentation only), `UnsavedLeaveDialog`,
 and `useUnsavedLeaveGuard(isDirty, saving)` if you want to compose your own.
+
+### Slots
+
+Replace either bar button entirely — the clean escape hatch when appended
+classes aren't enough. Slot props mirror everything the default button knows:
+
+```vue
+<GuardedSave :dirty="isDirty" :on-save="onSave" :on-discard="onDiscard">
+  <template #save="{ save, saving, disabled }">
+    <button type="button" :disabled="disabled" @click="save()">
+      {{ saving ? "Saving…" : "Save" }}
+    </button>
+  </template>
+</GuardedSave>
+```
+
+`#save` receives `{ save, saving, saved, disabled }`; `#discard` receives
+`{ discard, disabled }`.
+
+### Guards & shortcut
+
+Two independent guards run while `dirty`: in-app navigation opens the leave
+dialog (`leaveGuard`), and browser refresh / tab close triggers the browser's
+own leave confirmation (`unloadGuard`) — the SPA guard cannot catch those.
+Both default on. `saveShortcut` (off by default, to avoid clashing with pages
+that own Cmd/Ctrl+S themselves) binds Cmd/Ctrl+S to save while dirty.
 
 ## Styling
 
