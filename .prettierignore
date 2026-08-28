@@ -1,0 +1,3 @@
+# Editor-local files — the cSpell extension rewrites its dictionary with its
+# own indent style; formatting there is not meaningful and fights the tool.
+.vscode
